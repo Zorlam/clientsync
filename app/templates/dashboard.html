@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}- Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Dashboard</h2>
+    <p>Welcome back, {{ current_user.username }}</p>
+  </div>
+  <div class="header-actions">
+    <span id="last-sync-label" class="last-sync-text">Loading...</span>
+    <button id="sync-btn" class="btn btn-primary" onclick="triggerSync()">
+      Sync Now
+    </button>
+  </div>
+</div>
+
+<!-- Scheduler notice -->
+<div class="scheduler-notice">
+  <span>⏱ Auto-sync is running every 5 minutes in the background.</span>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Customers</div>
+    <div class="stat-value" id="stat-total">--</div>
+  </div>
+  <div class="stat-card active">
+    <div class="stat-label">Active</div>
+    <div class="stat-value" id="stat-active">--</div>
+  </div>
+  <div class="stat-card inactive">
+    <div class="stat-label">Inactive</div>
+    <div class="stat-value" id="stat-inactive">--</div>
+  </div>
+  <div class="stat-card pending">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value" id="stat-pending">--</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Syncs</div>
+    <div class="stat-value" id="stat-syncs">--</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Successful Syncs</div>
+    <div class="stat-value" id="stat-success">--</div>
+  </div>
+</div>
+
+<!-- Sync Result Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

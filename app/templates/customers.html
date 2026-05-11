@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}- Customers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Customers</h2>
+    <p>All synced customer records</p>
+  </div>
+  <a href="/api/customers/export" class="btn btn-outline">Export CSV</a>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <input
+    type="text"
+    id="search-input"
+    placeholder="Search by name or email..."
+    oninput="loadCustomers()"
+  />
+  <select id="status-filter" onchange="loadCustomers()">
+    <option value="">All Statuses</option>
+    <option value="active">Active</option>
+    <option value="inactive">Inactive</option>
+    <option value="pending">Pending</option>
+  </select>
+</div>
+
+<!-- Table -->
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Last Order</th>
+        <th>Synced At</th>
+      </tr>
+    </thead>
+    <tbody id="customers-tbody">
+      <tr><td colspan="6" class="table-empty">Loading...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", loadCustomers);
+
+function loadCustomers() {
+  const search = document.getElementById("search-input").value;
+  const status = document.getElementById("status-filter").value;
+
+  fetch(`/api/customers?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`)
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.getElementById("customers-tbody");
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No customers found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(c => `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.phone || "-"}</td>
+          <td><span class="badge badge-${c.status}">${c.status}</span></td>
+          <td>${c.last_order_date || "-"}</td>
+          <td>${c.synced_at ? new Date(c.synced_at).toLocaleString() : "-"}</td>
+        </tr>
+      `).join("");
+    });
+}
+</script>
+{% endblock %}

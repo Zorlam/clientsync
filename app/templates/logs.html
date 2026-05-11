@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}- Sync Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Sync Logs</h2>
+    <p>History of all sync operations</p>
+  </div>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Updated</th>
+        <th>Started At</th>
+        <th>Completed At</th>
+        <th>Error</th>
+      </tr>
+    </thead>
+    <tbody id="logs-tbody">
+      <tr><td colspan="7" class="table-empty">Loading...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  fetch("/api/sync/logs")
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.getElementById("logs-tbody");
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No logs yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(log => `
+        <tr>
+          <td>${log.id}</td>
+          <td><span class="badge badge-${log.status}">${log.status}</span></td>
+          <td>${log.records_created}</td>
+          <td>${log.records_updated}</td>
+          <td>${log.started_at ? new Date(log.started_at).toLocaleString() : "-"}</td>
+          <td>${log.completed_at ? new Date(log.completed_at).toLocaleString() : "-"}</td>
+          <td>${log.error_message || "-"}</td>
+        </tr>
+      `).join("");
+    });
+});
+</script>
+{% endblock %}
