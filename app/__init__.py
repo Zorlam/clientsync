@@ -1,7 +1,7 @@
 from flask import Flask
 from .config import Config
 from .extensions import db, login_manager, migrate, scheduler
-
+#Create app function 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
